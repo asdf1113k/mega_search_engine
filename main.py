@@ -1,82 +1,60 @@
-import requests as rq
+import requests as rq, sys
 
-print("-" * 10 ,"поиск по всем поиковикам (что я добавил) v1.1" ,"-" * 10 )
+def mega_search_engine(selected_search_engine = None, search_query = None):
+    from url import dict_url, names_keys_list
+    """делает поиск по добавленным в него поисковика. Инфа для отладчиков: в функцию есть import не видный с основного файла"""
+    print("-" * 10 ,"поиск по всем поисковикам (что я добавил) v1.2" ,"-" * 10 )
 
 
-def mega_search_engine():
-    while True:
-        search_selection:str = (
-            input("""выберите через что будете искать 
+    if selected_search_engine == None:
+        selected_search_engine:str = (
+            input(f"""{"-"*40}\nвыберите через что будете искать (выведены не все поисковики)
         0 - all
         1 - google
         2 - yandex
         3 - bing 
-        4 - phind
-        5 - tineye
+        4 - phind (нейронка. Не сделано)
+        5 - tineye (поиск по url фото. Не сделано)
         q - exit
         ---:"""))
-        if search_selection == "q": break;
+        if selected_search_engine == "q":
+            sys.exit()
+        try:
+            selected_search_engine:int = int(selected_search_engine)
+        except ValueError:
+            raise ValueError("в selected_search_engine можно вводить только числа !!!")
 
-        search = ""
-
-        if search == "0":
-            print(":( - не коректный поисковой запрос возможны ошибки")
-
-        if search_selection == "0":
-            search: str = input('введите поисковой запрос (all):').strip()
-            response_google = rq.get('https://www.google.com/search?q=' + search)
-            response_yandex = rq.get('https://ya.ru/search/?text=' + search)
-            response_bing = rq.get('https://www.bing.com/search?q=' + search + '&form=QBLH')
-            response_yahoo = rq.get('https://ru.search.yahoo.com/search;?p=' + search)
-            response_nova_rambler = rq.get('https://nova.rambler.ru/search?query=' + search)
-            response_duckduckgo = rq.get('https://duckduckgo.com/?origin=funnel_home_website&t=h_&q=' + search + '&ia=web')
-            response_brave = rq.get('https://search.brave.com/search?q=' + search + '&source=brave.com')
-            response_perplexity = rq.get('https://www.perplexity.ai/search/' + search)
-            response_phind = rq.get('https://www.phind.com/' + search)
-            response_tineye = rq.get('https://tineye.com/search/' + search)
-            print("google:", response_google.url)
-            print("yandex:", response_yandex.url)
-            print("bing:", response_bing.url)
-            print("yahoo:", response_yahoo.url)
-            print("nova.rambler:", response_nova_rambler.url)
-            print("duckduckgo:", response_duckduckgo.url)
-            print("brave:", response_brave.url)
-            print("perplexity:", response_perplexity.url, '\n /|\ нейронка(работает не полноценно)')
-            print("phind:", response_phind.url, '\n /|\ нейронка для программистов(работает не полноценно)')
-            print("tineye:", response_tineye.url, "\n /|\ поиск по фото(только url адреса)")
+        if selected_search_engine > len(names_keys_list):
+            raise ValueError("ведите корректно число выбора поисковика")
 
 
-        if search_selection == "1":
-            search = input('введите поисковой запрос (google):')
-            response_google = rq.get('https://www.google.com/search?q=' + search)
-            print("google:", response_google.url)
-
-        elif search_selection == "2":
-            search = input('введите поисковой запрос (yandex):')
-            response_yandex = rq.get('https://ya.ru/search/?text=' + search)
-            print("yandex:", response_yandex.url)
-
-        elif search_selection == "3":
-            search = input('введите поисковой запрос (bing):')
-            response_bing = rq.get('https://www.bing.com/search?q=' + search + '&form=QBLH')
-            print("bing:", response_bing.url)
-
-        elif search_selection == "4":
-            search = input('введите поисковой запрос (phind):')
-            response_phind = rq.get('https://www.phind.com/' + search)
-            print("phind:", response_phind.url, '\n /|\ нейронка для программистов(работает не полноценно)')
-
-        elif search_selection == "5":
-            search = input('введите поисковой запрос (tineye):')
-            response_tineye = rq.get('https://tineye.com/search/' + search)
-            print("tineye:", response_tineye.url, "\n /|\ поиск по фото(только url адреса)")
+    if search_query == None:
+        search_query: str = input('введите поисковой запрос: ').strip()
 
 
-        else:
-            print("error")
+    if selected_search_engine == 0:
+        for value in dict_url.values():
+            try:
+                response = rq.get(value + search_query)
+            except Exception:
+                response = rq.get(value[0] + search_query + value[1])
+            print(response.url)
 
-def main():
+
+    elif selected_search_engine <= len(names_keys_list):
+        key = names_keys_list[selected_search_engine - 1]
+        url_search_engine = dict_url.get(key)
+        try:
+            response = rq.get(url_search_engine + search_query)
+        except Exception:
+            response = rq.get(url_search_engine[0] + search_query + url_search_engine[1])
+        print(response.url)
+
+    repeat_func = input("запустить функцию заново?\n 1 = yes\n любой символ = no\n: ")
+    if repeat_func == "1":
+        mega_search_engine()
+
+
+
+if __name__ == '__main__':
     mega_search_engine()
-
-if __name__ == "__main__":
-    main()
