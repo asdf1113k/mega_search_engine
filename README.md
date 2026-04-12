@@ -42,10 +42,10 @@ python -m pip install requests
 ```
 macOS and Linux
 ```
-pip install requests (for linux and macOS)
+pip install requests
 ```
 ---
-run script
+# run script
 
 wimdows
 ```
